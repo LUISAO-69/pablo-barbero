@@ -16,7 +16,7 @@
 <link rel="icon" href="assets/icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&family=Pinyon+Script&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <style>
 :root{
   --negro:#050506; --panel:#101114; --linea:#2a2c31; --borde:#6a6e77;
@@ -24,7 +24,7 @@
   --poste:14px; --lado:14px;
 }
 *{box-sizing:border-box;margin:0}
-html{background:var(--negro);color-scheme:dark;-webkit-text-size-adjust:100%}
+html{background:radial-gradient(120% 80% at 50% 30%,transparent,#050506 85%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='56'%3E%3Cpath d='M0 27h72M0 55h72M36 0v27M1 28v27' stroke='%23fff' stroke-opacity='.055' stroke-width='2'/%3E%3C/svg%3E") 0 0/72px 56px,#0a0a0c;color-scheme:dark;-webkit-text-size-adjust:100%}
 body{font:400 18px/1.45 "Alegreya Sans",system-ui,sans-serif;color:var(--blanco);
   padding:0 calc(var(--poste) + 14px) calc(120px + env(safe-area-inset-bottom));overflow-x:hidden}
 button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
@@ -72,7 +72,16 @@ h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;text-
 .lugar img{display:block;width:210px;height:auto;margin:10px auto 0}
 main{max-width:1060px;margin:0 auto}
 .intro{padding:44px 0 18px}
-.intro h2{font-size:clamp(1.75rem,7.4vw,2.7rem)}
+.intro h2{font-size:clamp(2.1rem,9vw,3.3rem)}
+.calle,.intro h2,h2{font-family:"Sedgwick Ave Display",Marcellus,cursive;font-weight:400;letter-spacing:.01em;text-shadow:3px 3px 0 #000,0 0 18px #d6a84540}
+.oficio span{font:400 1.7rem/1 "Sedgwick Ave Display",cursive;color:var(--oro);transform:rotate(-4deg);text-shadow:2px 2px 0 #000}
+.nombre3d .oficio{margin-top:clamp(84px,25vw,190px)}
+.nombre3d .titulo{top:calc(49% + clamp(42px,12.5vw,95px))}
+@media(max-aspect-ratio:1/1){.nombre3d .oficio{visibility:hidden}}
+.etiqueta{font-family:"Sedgwick Ave Display",cursive;font-size:1.2rem}.etiqueta b{font-family:"Alegreya Sans",sans-serif;font-size:1rem}
+.beat{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 16px 6px 10px;background:#0b0b0dd9;border:1.5px solid var(--oro);border-radius:999px;font:400 1.15rem "Sedgwick Ave Display",cursive;color:var(--blanco);transition:opacity .5s .9s}
+.beat svg{width:30px;height:20px;flex:none}.beat .r{transform-origin:center;transform-box:fill-box}.beat[aria-pressed=true] .r{animation:girar 1.2s linear infinite}
+.beat[aria-pressed=true]{background:var(--oro);color:#0b0b0d}.con-tapa .beat{opacity:0}
 .intro p{color:var(--gris);margin-top:6px}
 
 /* Lista de precios */
@@ -148,6 +157,7 @@ footer svg{display:block;width:44px;margin:0 auto 12px}
     <h1 class="firma" id="firma">Barbero</h1>
     <div class="oficio" id="oficio"><span>Servicios y precios</span></div>
   </div>
+  <button type="button" class="beat" id="beat" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="1" width="28" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle class="r" cx="9.500" cy="9" r="3.200" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle class="r" cx="20.500" cy="9" r="3.200" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M8 19l2-4h10l2 4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Ponle ritmo</span></button>
   <canvas id="lienzo" aria-hidden="true"></canvas>
 </header>
 
@@ -261,14 +271,14 @@ const alternar = k => { zonas.has(k) ? zonas.delete(k) : zonas.add(k); pintar();
 // ===== Portada: cada herramienta es un servicio. Posición [x, y] en fracción de la portada
 const angosta = () => $('#portada').clientWidth < $('#portada').clientHeight;
 const lugares = () => angosta()
-  ? {corte:[.27,.18], cejas:[.74,.18], barba:[.28,.675], contornos:[.75,.675]}
-  : {corte:[.17,.22], cejas:[.83,.22], barba:[.18,.63], contornos:[.82,.63], peine:[.5,.19]};
+  ? {corte:[.27,.155], cejas:[.74,.155], barba:[.28,.715], contornos:[.75,.715]}
+  : {corte:[.17,.22], cejas:[.83,.22], barba:[.18,.63], contornos:[.82,.63], disco:[.5,.2]};
 [['corte','Corte'],['cejas','Cejas'],['barba','Barba'],['contornos','Contornos']].forEach(([z, n]) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'etiqueta'; b.dataset.z = z;
   b.innerHTML = `${n}<b>${pesos(P[z])}</b>`; b.onclick = () => alternar(z); $('#portada').append(b);
 });
 function ubicar(){
-  const l = lugares(), baja = angosta() ? .145 : .19;
+  const l = lugares(), baja = angosta() ? .135 : .19;
   document.querySelectorAll('.etiqueta').forEach(b => { const [x, y] = l[b.dataset.z]; b.style.left = x * 100 + '%'; b.style.top = (y + baja) * 100 + '%'; });
 }
 addEventListener('resize', ubicar); ubicar();
@@ -323,8 +333,18 @@ function entrada(){
   requestAnimationFrame(cuadro);
 }
 if (!quieto) entrada();
+
+// ===== Beat de boom bap (solo suena si la persona lo activa)
+let ritmo = null;
+$('#beat').addEventListener('click', async () => {
+  ritmo ??= (await import('./ritmo.js?v=1')).crearRitmo(f => dispatchEvent(new CustomEvent('golpe', {detail: f})));
+  const on = ritmo.alternar();
+  $('#beat').setAttribute('aria-pressed', on); $('#beat span').textContent = on ? 'Sonando' : 'Ponle ritmo';
+  if (!on) dispatchEvent(new Event('silencio'));
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && ritmo?.sonando()) $('#beat').click(); });
 const listas = Promise.race([document.fonts?.load('40px Marcellus') ?? 0, new Promise(r => setTimeout(r, 1200))]).catch(() => {});
-Promise.all([import('./escena.js?v=6'), listas]).then(async ([m]) => {
+Promise.all([import('./escena.js?v=9'), listas]).then(async ([m]) => {
   escena = await m.crear({lienzo: $('#lienzo'), portada: $('#portada'), lugares, titulo: $('#firma'), nombre: firma, tocar: alternar, quieto});
   escena.elegir(zonas);
   if (!raiz.classList.contains('con-tapa')) escena.entrar();

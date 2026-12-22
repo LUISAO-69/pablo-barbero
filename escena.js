@@ -20,6 +20,7 @@ const M = {
   rojo: laca('#141519'), azul: met('#d6a845', .24), blanco: met('#cfd2d8', .2),
   letra: met('#dfe2e7', .24),
   borde: met('#ffffff', .07),
+  oro: met('#e8bd5a', .17),
   goma: new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: .6, metalness: .2 })
 };
 
@@ -114,6 +115,47 @@ function navaja() {
   return g;
 }
 
+// Disco de vinilo con la etiqueta dorada
+function disco(nombre) {
+  const g = new THREE.Group(), c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
+  for (let r = 110; r < 250; r += 2.2) { x.strokeStyle = `rgba(255,255,255,${.03 + Math.random() * .05})`; x.lineWidth = 1; x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }
+  x.fillStyle = '#d6a845'; x.beginPath(); x.arc(256, 256, 92, 0, 7); x.fill();
+  x.fillStyle = '#111'; x.textAlign = 'center'; x.font = '34px Marcellus, serif'; x.fillText(nombre, 256, 222);
+  x.font = '20px Marcellus, serif'; x.fillText('BARBERO · 90 BPM', 256, 312);
+  x.beginPath(); x.arc(256, 256, 9, 0, 7); x.fillStyle = '#050506'; x.fill();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  const cara = new THREE.MeshPhysicalMaterial({ map: tx, roughness: .32, metalness: .2, clearcoat: 1, clearcoatRoughness: .2 });
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .03, 96), [M.rojo, cara, cara]);
+  d.rotation.x = Math.PI / 2; g.add(d); g.userData.giro = d;
+  return g;
+}
+
+// Cadena de oro con dije, colgada bajo el nombre. Medidas en unidades del nombre
+function cadena(w, h, fuente) {
+  const g = new THREE.Group(), r = h * .05, X = w * .36, y0 = -h * .1, caida = h * .5, pts = [];
+  for (let i = 0; i <= 400; i++) { const x = -X + 2 * X * i / 400; pts.push(new THREE.Vector3(x, y0 - caida * (1 - (x / X) ** 2), 0)); }
+  const curva = new THREE.CatmullRomCurve3(pts), largo = curva.getLength(), cuantos = Math.floor(largo / (r * 1.45));
+  const eslabon = new THREE.TorusGeometry(r, r * .42, 10, 20); eslabon.scale(1.35, 1, 1);
+  for (let i = 0; i <= cuantos; i++) {
+    const u = i / cuantos, p = curva.getPointAt(u), t = curva.getTangentAt(u), e = new THREE.Mesh(eslabon, M.oro);
+    e.position.copy(p); e.rotation.z = Math.atan2(t.y, t.x); e.rotation.x = i % 2 ? Math.PI / 2 : 0; g.add(e);
+  }
+  const dije = new THREE.Group(), R = h * .21;
+  dije.add(pieza(new THREE.CylinderGeometry(R, R, R * .22, 48), M.oro, 0, 0, 0));
+  dije.children[0].rotation.x = Math.PI / 2;
+  const aro = pieza(new THREE.TorusGeometry(R, R * .1, 12, 48), M.letra, 0, 0, 0); dije.add(aro);
+  const asa = pieza(new THREE.TorusGeometry(R * .22, R * .07, 10, 24), M.oro, 0, R * 1.15, 0); asa.rotation.y = Math.PI / 2; dije.add(asa);
+  if (fuente) {
+    const z = new THREE.ExtrudeGeometry(fuente.generateShapes('Z', R * 1.5), { depth: R * .1, bevelEnabled: true, bevelThickness: R * .03, bevelSize: R * .02, bevelSegments: 3, curveSegments: 12 });
+    z.computeBoundingBox(); const b = z.boundingBox; z.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, R * .12);
+    dije.add(new THREE.Mesh(z, M.letra));
+  }
+  const ancla = new THREE.Group(); ancla.position.set(0, y0 - caida, 0); dije.position.y = -R * 1.3; ancla.add(dije); g.add(ancla);
+  g.userData.dije = ancla; return g;
+}
+
 function peine() {
   const g = new THREE.Group();
   g.add(pieza(new RoundedBoxGeometry(3.2, .24, .13, 5, .06), M.oscuro, 0, .3, 0));
@@ -151,7 +193,9 @@ function rotulo(nombre, fuente) {
     l.add(dentro); l.position.x = x + av / 2; x += av; g.add(l); letras.push(l);
   });
   const caja = new THREE.Box3().setFromObject(g), c = caja.getCenter(new THREE.Vector3()), t = caja.getSize(new THREE.Vector3()), fuera = new THREE.Group();
-  g.position.set(-c.x, -c.y, 0); fuera.add(g); fuera.userData = { letras, w: t.x, h: t.y }; return fuera;
+  g.position.set(-c.x, -c.y, 0); fuera.add(g);
+  const cad = cadena(t.x, t.y, fuente); fuera.add(cad);
+  fuera.userData = { letras, w: t.x, h: t.y, dije: cad.userData.dije }; return fuera;
 }
 
 // Centra la pieza y la deja de tamaño 1
@@ -175,11 +219,11 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
   const luz = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); escena.add(l); };
   luz('#ffffff', 1.5, 3, 8, 5); luz('#ffc66b', 2, -8, 1, 0); luz('#e3ebff', 2.2, 8, -1, 0);
 
-  const giro = { corte: [-.12, .45, .28], cejas: [.15, -.5, -.42], barba: [.2, .35, .1], contornos: [-.1, -.45, -.3], peine: [.15, .25, -.1] };
-  const H = Object.entries({ corte: maquina(nombre.toUpperCase()), cejas: tijeras(), barba: navaja(), contornos: patillera(), peine: peine() })
+  const giro = { corte: [-.12, .45, .28], cejas: [.15, -.5, -.42], barba: [.2, .35, .1], contornos: [-.1, -.45, -.3], disco: [-.35, .4, 0] };
+  const H = Object.entries({ corte: maquina(nombre.toUpperCase()), cejas: tijeras(), barba: navaja(), contornos: patillera(), disco: disco(nombre.toUpperCase()) })
     .map(([id, g], i) => { const o = normal(g); o.visible = false; escena.add(o); return { id, o, i, sel: 0, activo: false, pulso: 9 }; });
   const M1 = H[0];
-  let W = 5, t0 = null, desde = null, px = 0, py = 0, mx = 0, my = 0, visible = true, antes = performance.now();
+  let golpe = 0, golpe0 = false, W = 5, t0 = null, desde = null, px = 0, py = 0, mx = 0, my = 0, visible = true, antes = performance.now();
 
   function medir() {
     const w = portada.clientWidth, h = portada.clientHeight;
@@ -190,7 +234,7 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
   const destino = h => {
     const l = lugares()[h.id]; if (!l) return null;
     const vertical = W < ALTO, t = vertical ? Math.min(2.5, W * .47) : Math.min(3.3, W * .23);
-    return { x: (l[0] - .5) * W, y: (.5 - l[1]) * ALTO, t: t * (h.id === 'barba' ? 1.08 : h.id === 'peine' ? 1.15 : 1) };
+    return { x: (l[0] - .5) * W, y: (.5 - l[1]) * ALTO, t: t * (h.id === 'barba' ? 1.08 : h.id === 'disco' ? .82 : 1) };
   };
 
   // El nombre 3D ocupa el sitio del título de la página
@@ -198,7 +242,7 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
     const b = titulo.getBoundingClientRect(), a = lienzo.getBoundingClientRect(), u = N.userData;
     const esc = Math.min((W < ALTO ? W * .8 : W * .47) / u.w, ALTO * .27 / u.h);
     N.visible = true; ola += dt;
-    N.position.set(0, (.5 - (b.top + b.height / 2 - a.top) / a.height) * ALTO, .3); N.scale.setScalar(esc);
+    N.position.set(0, (.5 - (b.top + b.height / 2 - a.top) / a.height) * ALTO, .3); N.scale.setScalar(esc * (1 + golpe * .03)); u.dije.rotation.z = Math.sin(t * 1.3) * .08 + golpe * .1;
     N.rotation.set(py * .16 + Math.sin(t * .6) * .04, px * .4 + Math.sin(t * .45) * .2, 0);
     u.letras.forEach((l, i) => {
       const e = quieto ? 1 : lim(((ahora - t0) / 1000 - .1 - i * .09) / .9), s = lim((ola - i * .07) / .5), h = l.children[0];
@@ -215,26 +259,30 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
       const d = destino(h); h.o.visible = !!d; if (!d) continue;
       const e = quieto ? 1 : lim(((ahora - t0) / 1000 - h.i * .09) / 1), f = h.i * 1.7, g = giro[h.id];
       const p = h === M1 && desde ? suave(e) : rebote(e), q = suave(e);
-      h.sel = mezcla(h.sel, h.activo ? 1 : 0, 1 - Math.exp(-dt * 9)); h.pulso += dt;
+      h.sel = mezcla(h.sel, h.activo ? 1 : 0, 1 - Math.exp(-dt * 9)); h.pulso += dt; h.golpe = (h.golpe || 0) * Math.exp(-dt * 7);
       const vuelta = h.pulso < .9 ? suave(h.pulso / .9) * Math.PI * 2 : 0;
       const o = h.o, ini = h === M1 && desde ? desde : { x: 0, y: .3, z: -6, t: .01, r: 3 };
       o.position.set(mezcla(ini.x, d.x, p) + px * .22 * (1 + h.i % 2), mezcla(ini.y, d.y, p) + Math.sin(t * .9 + f) * .13 - py * .18, mezcla(ini.z, 0, q) + h.sel * .8);
-      o.scale.setScalar(Math.max(.001, mezcla(ini.t, d.t, p) * (1 + h.sel * .07)));
+      o.scale.setScalar(Math.max(.001, mezcla(ini.t, d.t, p) * (1 + h.sel * .07 + h.golpe * .06))); o.position.y += h.golpe * .1;
       o.rotation.set(g[0] + Math.sin(t * .7 + f) * .16 + py * .3, g[1] + Math.sin(t * .5 + f) * .42 + px * .5 + vuelta, mezcla(ini.r, g[2], q) + Math.sin(t * .6 + f) * .09);
       if (h.id === 'cejas') o.userData.abrir(.26 + Math.sin(t * (h.activo ? 7 : 1.6)) * (h.activo ? .2 : .1));
+      if (h.id === 'disco') o.userData.giro.rotation.y = t * (golpe0 ? 3.5 : .6);
       if (h.id === 'corte') o.userData.cuchilla.position.x = Math.sin(t * 60) * .025;
     }
+    golpe *= Math.exp(-dt * 7);
     r.render(escena, cam);
   }
   function bucle(ahora) { if (visible) pintar(ahora); requestAnimationFrame(bucle); }
 
   addEventListener('resize', medir); medir();
+  addEventListener('golpe', e => { golpe = e.detail || 1; golpe0 = true; for (const h of H) h.golpe = golpe * (.6 + Math.random() * .4); });
+  addEventListener('silencio', () => { golpe0 = false; });
   new IntersectionObserver(([x]) => { visible = x.isIntersecting; }).observe(portada);
   if (!quieto) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   const rayo = new THREE.Raycaster(), v = new THREE.Vector2(), centro = new THREE.Sphere(), punto = new THREE.Vector3();
   const cual = e => {
     const b = lienzo.getBoundingClientRect(); v.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); rayo.setFromCamera(v, cam);
-    return H.filter(h => h.o.visible && h.id !== 'peine').find(h => { centro.set(h.o.position, h.o.scale.x * .5); return rayo.ray.intersectSphere(centro, punto); });
+    return H.filter(h => h.o.visible && h.id !== 'disco').find(h => { centro.set(h.o.position, h.o.scale.x * .5); return rayo.ray.intersectSphere(centro, punto); });
   };
   lienzo.addEventListener('click', e => { const h = cual(e); if (h) tocar(h.id); });
   lienzo.addEventListener('pointermove', e => { lienzo.style.cursor = cual(e) ? 'pointer' : ''; });
