@@ -5,7 +5,8 @@ import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const LETRA = 'https://fonts.gstatic.com/s/abrilfatface/v25/zOL64pLDlL1D99S8g8PtiKchq-dmiA.ttf'; // Abril Fatface
+const LETRA = 'https://fonts.gstatic.com/s/pinyonscript/v24/6xKpdSJbL9-e9LuoeQiDRQR8WOXaPw.ttf'; // Pinyon Script
+const LETRA_VIEJA = 'https://fonts.gstatic.com/s/abrilfatface/v25/zOL64pLDlL1D99S8g8PtiKchq-dmiA.ttf'; // Abril Fatface
 const ALTO = 10; // unidades visibles de alto en z = 0
 const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mezcla = THREE.MathUtils.lerp;
@@ -16,9 +17,9 @@ const met = (color, roughness = .2) => new THREE.MeshStandardMaterial({ color, m
 const laca = color => new THREE.MeshPhysicalMaterial({ color, metalness: .25, roughness: .32, clearcoat: 1, clearcoatRoughness: .12 });
 const M = {
   cromo: met('#dfe3ea', .16), acero: met('#aab0ba', .3), oscuro: met('#4a4e58', .3),
-  rojo: laca('#c30f20'), azul: laca('#123f9f'), blanco: laca('#eceae4'),
-  letra: Object.assign(laca('#f0142a'), { emissive: new THREE.Color('#e0101f'), emissiveIntensity: .42 }),
-  borde: met('#ffffff', .12),
+  rojo: laca('#141519'), azul: met('#d6a845', .24), blanco: met('#cfd2d8', .2),
+  letra: met('#dfe2e7', .24),
+  borde: met('#ffffff', .07),
   goma: new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: .6, metalness: .2 })
 };
 
@@ -108,7 +109,7 @@ function navaja() {
   for (const z of [-.085, .085]) g.add(pieza(perfil(s => {
     s.moveTo(.16, .1); s.quadraticCurveTo(.2, -.12, 0, -.17); s.bezierCurveTo(-.7, -.36, -1.4, -.34, -2.1, -.08);
     s.quadraticCurveTo(-2.32, .06, -2.14, .2); s.bezierCurveTo(-1.5, .02, -.75, .02, -.05, .2); s.quadraticCurveTo(.1, .2, .16, .1);
-  }, .05, .03, 4), M.azul, 0, 0, z));
+  }, .05, .03, 4), M.rojo, 0, 0, z));
   for (const [x, y] of [[0, 0], [-1.02, -.13], [-2.08, .06]]) { const t = pieza(new THREE.CylinderGeometry(.05, .05, .32, 20), M.cromo, x, y, 0); t.rotation.x = Math.PI / 2; g.add(t); }
   return g;
 }
@@ -125,7 +126,7 @@ function peine() {
 // Poste de barbería que hace de letra «l». Alto 1, base en y = 0
 function poste() {
   const g = new THREE.Group(), c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d'), col = ['#d0101f', '#f4f2ed', '#123f9f', '#f4f2ed'];
+  const x = c.getContext('2d'), col = ['#0d0d10', '#eceef2', '#0d0d10', '#eceef2'];
   for (let i = -4; i < 8; i++) { x.fillStyle = col[(i + 8) % 4]; x.beginPath(); x.moveTo(0, i * 32); x.lineTo(128, i * 32 + 128); x.lineTo(128, i * 32 + 161); x.lineTo(0, i * 32 + 33); x.fill(); }
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, 1.5); tx.anisotropy = 8;
   M.franjas ??= new THREE.MeshPhysicalMaterial({ map: tx, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
@@ -139,15 +140,15 @@ function poste() {
 function rotulo(nombre, fuente) {
   const g = new THREE.Group(), letras = []; let x = 0;
   const alto = c => { const b = new THREE.Box3(); fuente.generateShapes(c, 1).forEach(s => s.getPoints().forEach(p => b.expandByPoint(new THREE.Vector3(p.x, p.y, 0)))); return b.max.y; };
-  const yaL = nombre.indexOf('l');
+  const yaL = -1; // sin poste dentro del nombre en letra cursiva
   [...nombre].forEach((c, i) => {
     const glifo = fuente.data.glyphs[c] || fuente.data.glyphs['?'], av = glifo.ha / fuente.data.resolution, l = new THREE.Group(), dentro = new THREE.Group();
     if (i === yaL) { const p = poste(); p.scale.setScalar(alto('b') * 1.12); dentro.add(p); }
     else if (c !== ' ') {
-      const geo = new THREE.ExtrudeGeometry(fuente.generateShapes(c, 1), { depth: .2, curveSegments: 14, bevelEnabled: true, bevelThickness: .05, bevelSize: .03, bevelSegments: 6 });
-      geo.translate(-av / 2, 0, -.1); dentro.add(new THREE.Mesh(geo, [M.letra, M.borde]));
+      const geo = new THREE.ExtrudeGeometry(fuente.generateShapes(c, 1), { depth: .07, curveSegments: 16, bevelEnabled: true, bevelThickness: .022, bevelSize: .012, bevelSegments: 5 });
+      geo.translate(-av / 2, 0, -.035); dentro.add(new THREE.Mesh(geo, [M.letra, M.borde]));
     }
-    l.add(dentro); l.position.x = x + av / 2; x += av + .035; g.add(l); letras.push(l);
+    l.add(dentro); l.position.x = x + av / 2; x += av; g.add(l); letras.push(l);
   });
   const caja = new THREE.Box3().setFromObject(g), c = caja.getCenter(new THREE.Vector3()), t = caja.getSize(new THREE.Vector3()), fuera = new THREE.Group();
   g.position.set(-c.x, -c.y, 0); fuera.add(g); fuera.userData = { letras, w: t.x, h: t.y }; return fuera;
@@ -170,9 +171,9 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
   const N = fuente ? rotulo(nombre, fuente) : null; let ola = 9;
   if (N) { N.visible = false; escena.add(N); document.documentElement.classList.add('nombre3d'); }
   const pm = new THREE.PMREMGenerator(r); const amb = pm.fromScene(new RoomEnvironment(), .02).texture;
-  for (const [k, m] of Object.entries(M)) { m.envMap = amb; m.envMapIntensity = { cromo: .62, acero: .5, oscuro: 1.3, goma: .3, blanco: .28, franjas: .3, borde: 1.1 }[k] ?? .22; }
+  for (const [k, m] of Object.entries(M)) { m.envMap = amb; m.envMapIntensity = { cromo: .62, acero: .5, oscuro: 1.3, goma: .3, rojo: .6, azul: .9, blanco: .9, franjas: .3, borde: 1.2, letra: 1 }[k] ?? .5; }
   const luz = (c, i, x, y, z) => { const l = new THREE.DirectionalLight(c, i); l.position.set(x, y, z); escena.add(l); };
-  luz('#ffffff', 1.5, 3, 8, 5); luz('#ff2b3d', 1.6, -8, 0, 0); luz('#3b78ff', 2.2, 8, -1, 0);
+  luz('#ffffff', 1.5, 3, 8, 5); luz('#ffc66b', 2, -8, 1, 0); luz('#e3ebff', 2.2, 8, -1, 0);
 
   const giro = { corte: [-.12, .45, .28], cejas: [.15, -.5, -.42], barba: [.2, .35, .1], contornos: [-.1, -.45, -.3], peine: [.15, .25, -.1] };
   const H = Object.entries({ corte: maquina(nombre.toUpperCase()), cejas: tijeras(), barba: navaja(), contornos: patillera(), peine: peine() })

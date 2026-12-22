@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pablo | Barbero</title>
+<title>Pablo Z | Barbero</title>
 <meta name="description" content="Elige tu corte, barba, contornos o cejas, mira el precio y pide tu turno por WhatsApp.">
 <link rel="canonical" href="https://luisao-69.github.io/pablo-barbero/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://luisao-69.github.io/pablo-barbero/">
-<meta property="og:title" content="Pablo | Barbero">
+<meta property="og:title" content="Pablo Z | Barbero">
 <meta property="og:description" content="Mira los servicios y precios, y pide tu turno por WhatsApp.">
 <meta property="og:image" content="https://luisao-69.github.io/pablo-barbero/assets/portada.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -16,11 +16,11 @@
 <link rel="icon" href="assets/icono.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
 :root{
   --negro:#050506; --panel:#101114; --linea:#2a2c31; --borde:#6a6e77;
-  --rojo:#d81f2f; --azul:#1f4fae; --blanco:#f6f5f2; --gris:#aeb1b8;
+  --rojo:#d6a845; --azul:#c9ccd3; --oro:#d6a845; --blanco:#f6f5f2; --gris:#aeb1b8;
   --poste:14px; --lado:14px;
 }
 *{box-sizing:border-box;margin:0}
@@ -36,34 +36,40 @@ h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.12;text-
 .poste{position:fixed;top:0;bottom:0;width:var(--poste);overflow:hidden;z-index:3}
 .poste.izq{left:0}.poste.der{right:0;transform:scaleX(-1)}
 .poste::before{content:"";position:absolute;inset:-100px 0;
-  background:repeating-linear-gradient(-35deg,var(--rojo) 0 10px,var(--blanco) 10px 20px,var(--azul) 20px 30px,var(--blanco) 30px 40px);
+  background:repeating-linear-gradient(-35deg,#08080a 0 12px,#5d6068 14px,#f2f3f5 20px,#9da1a9 25px,#08080a 28px 40px);
   background-size:100% 48.83px;animation:poste 5s linear infinite}
 .poste::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000b,#0000 35%,#0000 55%,#000b)}
 @keyframes poste{to{transform:translateY(-48.83px)}}
 
 /* Portada */
 .portada{position:relative;height:100vh;height:100svh;min-height:600px;margin:0 calc(var(--lado)*-1);text-align:center;
-  background:radial-gradient(60% 45% at 0 45%,#4d0a1299,transparent),radial-gradient(60% 45% at 100% 55%,#0d2a6699,transparent)}
+  overflow:hidden;background:radial-gradient(38% 26% at 50% 49%,#d6a8451f,transparent)}
+.rayos{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg,#fff0 0deg 7deg,#ffffff12 9deg,#fff0 11deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 6%,#0009 22%,transparent 48%);mask:radial-gradient(circle,#000 0 6%,#0009 22%,transparent 48%);animation:girar 120s linear infinite}
+@keyframes girar{to{transform:rotate(1turn)}}
+#rayo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.destello::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 30%,#dfe8ff2e,transparent 70%);animation:destello .6s ease-out forwards}
+@keyframes destello{0%,30%{opacity:1}12%,45%{opacity:.4}to{opacity:0}}
+#humo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .portada canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y}
 .rasurando .portada canvas{z-index:60}
 #tapa{position:fixed;inset:0;width:100%;height:100%;z-index:50;display:none}
 .con-tapa #tapa{display:block}
 .rasurando{overflow:hidden}
 .titulo{position:absolute;left:14px;right:14px;top:49%;transform:translateY(-50%)}
-.firma{font-size:clamp(4.4rem,27vw,12.5rem);line-height:.95;letter-spacing:-.02em;color:var(--blanco);display:flex;justify-content:center}
+.firma{font:400 clamp(4.4rem,25vw,11.5rem)/1.1 "Pinyon Script",Marcellus,serif;color:#e6e8ec;display:flex;justify-content:center}
 .firma span{display:inline-block;transition:transform .8s cubic-bezier(.2,.9,.25,1.15),opacity .4s;transition-delay:calc(var(--i)*55ms)}
 .nombre3d .firma{color:transparent}
 .con-tapa .firma span{transform:translateY(.7em) rotate(8deg);opacity:0}
 .etiqueta{position:absolute;z-index:2;transform:translate(-50%,0);min-height:48px;padding:5px 14px;background:#0a0a0ccc;border:1.5px solid var(--linea);
   line-height:1.15;white-space:nowrap;transition:background .2s,border-color .2s,opacity .5s .7s}
 .etiqueta b{display:block;font-variant-numeric:lining-nums tabular-nums}
-.etiqueta[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo)}
+.etiqueta[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:#0b0b0d}
 .con-tapa .etiqueta{opacity:0}
 .oficio{max-width:440px;margin-inline:auto;display:flex;align-items:center;gap:14px;margin-top:8px;font-size:1.1rem}
-.oficio::before,.oficio::after{content:"";flex:1;height:3px;background:linear-gradient(90deg,transparent,var(--rojo))}
-.oficio::after{background:linear-gradient(270deg,transparent,var(--azul))}
+.oficio::before,.oficio::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--oro))}
+.oficio::after{background:linear-gradient(270deg,transparent,var(--oro))}
 .lugar{margin-top:32px;font:400 1rem "Alegreya Sans",sans-serif;color:var(--gris)}
-.lugar img{filter:grayscale(1) brightness(1.35);display:block;width:210px;height:auto;margin:10px auto 0}
+.lugar img{display:block;width:210px;height:auto;margin:10px auto 0}
 main{max-width:1060px;margin:0 auto}
 .intro{padding:44px 0 18px}
 .intro h2{font-size:clamp(1.75rem,7.4vw,2.7rem)}
@@ -74,7 +80,7 @@ main{max-width:1060px;margin:0 auto}
 .lista li{border-bottom:1px solid var(--linea)}
 .fila{width:100%;min-height:66px;padding:10px 4px;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;text-align:left}
 .marca{width:26px;height:26px;border:1.5px solid var(--borde);display:grid;place-items:center;transform:rotate(45deg);scale:.78;transition:background .2s}
-.marca svg{width:18px;transform:rotate(-45deg);opacity:0;stroke:#fff;stroke-width:3.5;fill:none}
+.marca svg{width:18px;transform:rotate(-45deg);opacity:0;stroke:#0b0b0d;stroke-width:3.5;fill:none}
 .nombre{font:400 1.2rem/1.2 Marcellus,Georgia,serif}
 .nombre small{display:block;font:400 .95rem/1.3 "Alegreya Sans",sans-serif;color:var(--gris);margin-top:2px}
 .precio{font:700 1.5rem/1 "Alegreya Sans",sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--blanco)}
@@ -95,6 +101,9 @@ main{max-width:1060px;margin:0 auto}
 .nota::after{inset:15px 0;border-width:0 1.5px}
 h2{font-size:1.4rem}
 .bloque p{color:var(--gris);margin-top:4px}
+.incluye{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;position:relative;z-index:1}
+.incluye li{display:flex;align-items:center;gap:9px;font-weight:700}
+.incluye li::before{content:"";width:9px;height:15px;margin:-4px 3px 0;border:solid var(--oro);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;position:relative;z-index:1}
 .chips button{min-height:46px;padding:8px 16px;border:1.5px solid var(--linea);background:var(--panel)}
 .chips button[aria-pressed=true]{background:var(--blanco);border-color:var(--blanco);color:#0b0b0d;font-weight:700}
@@ -129,9 +138,12 @@ footer svg{display:block;width:44px;margin:0 auto 12px}
 <body>
 <div class="poste izq" aria-hidden="true"></div><div class="poste der" aria-hidden="true"></div>
 
+<canvas id="humo" aria-hidden="true"></canvas>
 <canvas id="tapa" aria-hidden="true"></canvas>
 
 <header class="portada" id="portada">
+  <div class="rayos" aria-hidden="true"></div>
+  <canvas id="rayo" aria-hidden="true"></canvas>
   <div class="titulo">
     <h1 class="firma" id="firma">Barbero</h1>
     <div class="oficio" id="oficio"><span>Servicios y precios</span></div>
@@ -151,12 +163,12 @@ footer svg{display:block;width:44px;margin:0 auto 12px}
 
     <div>
       <section class="bloque nota" aria-labelledby="t-masc">
-        <h2 id="t-masc">Mascarilla incluida con tu corte</h2>
-        <p id="masc-texto">Elige un servicio de corte y pídela si la quieres.</p>
-        <div class="chips" id="mascarilla">
-          <button type="button" data-v="punto negro">Punto negro</button>
-          <button type="button" data-v="colágeno">Colágeno</button>
-        </div>
+        <h2 id="t-masc">Mascarilla incluida</h2>
+        <p>Todos los servicios de corte la traen, sin costo adicional.</p>
+        <ul class="incluye">
+          <li>Punto negro</li>
+          <li>Colágeno</li>
+        </ul>
       </section>
 
       <section class="bloque" aria-labelledby="t-dia">
@@ -189,6 +201,7 @@ footer svg{display:block;width:44px;margin:0 auto 12px}
 </div></div>
 
 <script src="config.js"></script>
+<script src="fondo.js?v=2"></script>
 <script>
 const C = window.ZULUS, P = C.precios, $ = s => document.querySelector(s);
 const pesos = n => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
@@ -201,7 +214,7 @@ const SERVICIOS = [
   {id:'cejas', nombre:'Cejas', zonas:['cejas']}
 ];
 const zonas = new Set();
-let mascarilla = '', dia = '', escena = null;
+let dia = '', escena = null;
 const saludo = C.barbero ? `Hola, ${C.barbero}` : 'Hola';
 if (C.barbero) { document.title = `${C.barbero} | Barbero`; $('#oficio span').textContent = 'Barbero'; }
 const firma = C.barbero || 'Barbero';
@@ -225,7 +238,7 @@ function mensaje(lista, total){
   if (!lista.length) return `${saludo}, vi tu catálogo y quiero más información.`;
   const l = [`${saludo}, vi tu catálogo y quiero pedir un turno:`, ''];
   lista.forEach(s => l.push(`- ${s.nombre}: ${pesos(P[s.id])}`));
-  if (mascarilla) l.push(`- Mascarilla de ${mascarilla}: incluida`);
+  if (lista.some(s => s.zonas.includes('corte'))) l.push('- Mascarilla incluida');
   l.push('', `Total: ${pesos(total)}`);
   if (dia) l.push(`Quiero ir: ${dia}`);
   return l.join('\n');
@@ -233,15 +246,10 @@ function mensaje(lista, total){
 
 function pintar(){
   const lista = elegidos(), total = lista.reduce((a, s) => a + P[s.id], 0), corte = zonas.has('corte');
-  if (!corte) mascarilla = '';
   document.querySelectorAll('.etiqueta').forEach(b => b.setAttribute('aria-pressed', zonas.has(b.dataset.z)));
   escena?.elegir(zonas);
   document.querySelectorAll('.fila').forEach(b => b.setAttribute('aria-pressed', lista.some(s => s.id === b.dataset.id)));
-  document.querySelectorAll('#mascarilla button').forEach(b => {
-    b.disabled = !corte; b.setAttribute('aria-pressed', b.dataset.v === mascarilla);
-  });
   document.querySelectorAll('#dia button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === dia));
-  $('#masc-texto').textContent = corte ? 'Si la quieres, elige cuál. No tiene costo adicional.' : 'Elige un servicio de corte y pídela si la quieres.';
   $('#total').textContent = lista.length ? pesos(total) : 'Tu turno';
   $('#detalle').textContent = !lista.length ? 'Elige un servicio' : lista.length === 1 ? lista[0].nombre : `${lista.length} servicios`;
   $('#wa-texto').textContent = lista.length ? 'Pedir turno' : 'Escribir';
@@ -273,9 +281,9 @@ function entrada(){
   const medir = () => { w = tapa.width = innerWidth; h = tapa.height = innerHeight; }; medir(); addEventListener('resize', medir);
   tapa.addEventListener('pointerdown', () => { if (!fin) terminar(performance.now()); });
   $('#lienzo').addEventListener('pointerdown', () => { if (!fin) terminar(performance.now()); });
-  function terminar(t){ fin = t; raiz.classList.remove('rasurando','con-tapa'); tapa.style.cssText = 'display:block;pointer-events:none'; escena?.entrar(); }
+  function terminar(t){ fin = t; raiz.classList.remove('rasurando','con-tapa'); tapa.style.cssText = 'display:block;pointer-events:none'; escena?.entrar(); setTimeout(() => window.fondo?.rayo(true), 500); }
   function cuadro(t){
-    const vertical = w < h, colores = ['#d81f2f','#f6f5f2','#1f4fae','#f6f5f2'], a = Math.max(w, h) / 9;
+    const vertical = w < h, colores = ['#e6e8ec','#0b0b0d','#d6a845','#0b0b0d'], a = Math.max(w, h) / 9;
     x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
     if (!fin) {
       const mov = t / 9 % (a * 4);
@@ -316,7 +324,7 @@ function entrada(){
 }
 if (!quieto) entrada();
 const listas = Promise.race([document.fonts?.load('40px Marcellus') ?? 0, new Promise(r => setTimeout(r, 1200))]).catch(() => {});
-Promise.all([import('./escena.js?v=5'), listas]).then(async ([m]) => {
+Promise.all([import('./escena.js?v=6'), listas]).then(async ([m]) => {
   escena = await m.crear({lienzo: $('#lienzo'), portada: $('#portada'), lugares, titulo: $('#firma'), nombre: firma, tocar: alternar, quieto});
   escena.elegir(zonas);
   if (!raiz.classList.contains('con-tapa')) escena.entrar();
@@ -335,7 +343,6 @@ $('#lista').addEventListener('click', e => {
   } else activo ? zonas.delete(s.id) : zonas.add(s.id);
   pintar();
 });
-$('#mascarilla').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { mascarilla = mascarilla === v ? '' : v; pintar(); } });
 $('#dia').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { dia = dia === v ? '' : v; pintar(); } });
 
 // Datos opcionales

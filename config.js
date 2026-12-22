@@ -1,7 +1,7 @@
 // ===== DATOS DEL BARBERO: lo único que hay que editar =====
 window.ZULUS = {
   // Nombre del barbero, o como se hace llamar. Vacío: dice "Tu barbero"
-  barbero: "Pablo",
+  barbero: "Pablo Z",
 
   // true: logo de Zulu's al final como el lugar donde atiende. false: no sale
   mostrarBarberia: true,
