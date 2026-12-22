@@ -126,34 +126,10 @@ function disco(nombre) {
   x.font = '20px Marcellus, serif'; x.fillText('BARBERO · 90 BPM', 256, 312);
   x.beginPath(); x.arc(256, 256, 9, 0, 7); x.fillStyle = '#050506'; x.fill();
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-  const cara = new THREE.MeshPhysicalMaterial({ map: tx, roughness: .32, metalness: .2, clearcoat: 1, clearcoatRoughness: .2 });
+  const cara = new THREE.MeshPhysicalMaterial({ map: tx, roughness: .55, metalness: 0, clearcoat: .35, clearcoatRoughness: .4 });
   const d = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .03, 96), [M.rojo, cara, cara]);
   d.rotation.x = Math.PI / 2; g.add(d); g.userData.giro = d;
   return g;
-}
-
-// Cadena de oro con dije, colgada bajo el nombre. Medidas en unidades del nombre
-function cadena(w, h, fuente) {
-  const g = new THREE.Group(), r = h * .05, X = w * .36, y0 = -h * .1, caida = h * .5, pts = [];
-  for (let i = 0; i <= 400; i++) { const x = -X + 2 * X * i / 400; pts.push(new THREE.Vector3(x, y0 - caida * (1 - (x / X) ** 2), 0)); }
-  const curva = new THREE.CatmullRomCurve3(pts), largo = curva.getLength(), cuantos = Math.floor(largo / (r * 1.45));
-  const eslabon = new THREE.TorusGeometry(r, r * .42, 10, 20); eslabon.scale(1.35, 1, 1);
-  for (let i = 0; i <= cuantos; i++) {
-    const u = i / cuantos, p = curva.getPointAt(u), t = curva.getTangentAt(u), e = new THREE.Mesh(eslabon, M.oro);
-    e.position.copy(p); e.rotation.z = Math.atan2(t.y, t.x); e.rotation.x = i % 2 ? Math.PI / 2 : 0; g.add(e);
-  }
-  const dije = new THREE.Group(), R = h * .21;
-  dije.add(pieza(new THREE.CylinderGeometry(R, R, R * .22, 48), M.oro, 0, 0, 0));
-  dije.children[0].rotation.x = Math.PI / 2;
-  const aro = pieza(new THREE.TorusGeometry(R, R * .1, 12, 48), M.letra, 0, 0, 0); dije.add(aro);
-  const asa = pieza(new THREE.TorusGeometry(R * .22, R * .07, 10, 24), M.oro, 0, R * 1.15, 0); asa.rotation.y = Math.PI / 2; dije.add(asa);
-  if (fuente) {
-    const z = new THREE.ExtrudeGeometry(fuente.generateShapes('Z', R * 1.5), { depth: R * .1, bevelEnabled: true, bevelThickness: R * .03, bevelSize: R * .02, bevelSegments: 3, curveSegments: 12 });
-    z.computeBoundingBox(); const b = z.boundingBox; z.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, R * .12);
-    dije.add(new THREE.Mesh(z, M.letra));
-  }
-  const ancla = new THREE.Group(); ancla.position.set(0, y0 - caida, 0); dije.position.y = -R * 1.3; ancla.add(dije); g.add(ancla);
-  g.userData.dije = ancla; return g;
 }
 
 function peine() {
@@ -194,8 +170,7 @@ function rotulo(nombre, fuente) {
   });
   const caja = new THREE.Box3().setFromObject(g), c = caja.getCenter(new THREE.Vector3()), t = caja.getSize(new THREE.Vector3()), fuera = new THREE.Group();
   g.position.set(-c.x, -c.y, 0); fuera.add(g);
-  const cad = cadena(t.x, t.y, fuente); fuera.add(cad);
-  fuera.userData = { letras, w: t.x, h: t.y, dije: cad.userData.dije }; return fuera;
+  fuera.userData = { letras, w: t.x, h: t.y }; return fuera;
 }
 
 // Centra la pieza y la deja de tamaño 1
@@ -242,7 +217,7 @@ export async function crear({ lienzo, portada, titulo, lugares, nombre, tocar, q
     const b = titulo.getBoundingClientRect(), a = lienzo.getBoundingClientRect(), u = N.userData;
     const esc = Math.min((W < ALTO ? W * .8 : W * .47) / u.w, ALTO * .27 / u.h);
     N.visible = true; ola += dt;
-    N.position.set(0, (.5 - (b.top + b.height / 2 - a.top) / a.height) * ALTO, .3); N.scale.setScalar(esc * (1 + golpe * .03)); u.dije.rotation.z = Math.sin(t * 1.3) * .08 + golpe * .1;
+    N.position.set(0, (.5 - (b.top + b.height / 2 - a.top) / a.height) * ALTO, .3); N.scale.setScalar(esc * (1 + golpe * .03));
     N.rotation.set(py * .16 + Math.sin(t * .6) * .04, px * .4 + Math.sin(t * .45) * .2, 0);
     u.letras.forEach((l, i) => {
       const e = quieto ? 1 : lim(((ahora - t0) / 1000 - .1 - i * .09) / .9), s = lim((ola - i * .07) / .5), h = l.children[0];

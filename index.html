@@ -75,13 +75,9 @@ main{max-width:1060px;margin:0 auto}
 .intro h2{font-size:clamp(2.1rem,9vw,3.3rem)}
 .calle,.intro h2,h2{font-family:"Sedgwick Ave Display",Marcellus,cursive;font-weight:400;letter-spacing:.01em;text-shadow:3px 3px 0 #000,0 0 18px #d6a84540}
 .oficio span{font:400 1.7rem/1 "Sedgwick Ave Display",cursive;color:var(--oro);transform:rotate(-4deg);text-shadow:2px 2px 0 #000}
-.nombre3d .oficio{margin-top:clamp(84px,25vw,190px)}
-.nombre3d .titulo{top:calc(49% + clamp(42px,12.5vw,95px))}
-@media(max-aspect-ratio:1/1){.nombre3d .oficio{visibility:hidden}}
+
 .etiqueta{font-family:"Sedgwick Ave Display",cursive;font-size:1.2rem}.etiqueta b{font-family:"Alegreya Sans",sans-serif;font-size:1rem}
-.beat{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 16px 6px 10px;background:#0b0b0dd9;border:1.5px solid var(--oro);border-radius:999px;font:400 1.15rem "Sedgwick Ave Display",cursive;color:var(--blanco);transition:opacity .5s .9s}
-.beat svg{width:30px;height:20px;flex:none}.beat .r{transform-origin:center;transform-box:fill-box}.beat[aria-pressed=true] .r{animation:girar 1.2s linear infinite}
-.beat[aria-pressed=true]{background:var(--oro);color:#0b0b0d}.con-tapa .beat{opacity:0}
+
 .intro p{color:var(--gris);margin-top:6px}
 
 /* Lista de precios */
@@ -157,7 +153,6 @@ footer svg{display:block;width:44px;margin:0 auto 12px}
     <h1 class="firma" id="firma">Barbero</h1>
     <div class="oficio" id="oficio"><span>Servicios y precios</span></div>
   </div>
-  <button type="button" class="beat" id="beat" aria-pressed="false"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="1" width="28" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle class="r" cx="9.500" cy="9" r="3.200" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle class="r" cx="20.500" cy="9" r="3.200" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M8 19l2-4h10l2 4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Ponle ritmo</span></button>
   <canvas id="lienzo" aria-hidden="true"></canvas>
 </header>
 
@@ -271,7 +266,7 @@ const alternar = k => { zonas.has(k) ? zonas.delete(k) : zonas.add(k); pintar();
 // ===== Portada: cada herramienta es un servicio. Posición [x, y] en fracción de la portada
 const angosta = () => $('#portada').clientWidth < $('#portada').clientHeight;
 const lugares = () => angosta()
-  ? {corte:[.27,.155], cejas:[.74,.155], barba:[.28,.715], contornos:[.75,.715]}
+  ? {corte:[.27,.17], cejas:[.74,.17], barba:[.28,.69], contornos:[.75,.69]}
   : {corte:[.17,.22], cejas:[.83,.22], barba:[.18,.63], contornos:[.82,.63], disco:[.5,.2]};
 [['corte','Corte'],['cejas','Cejas'],['barba','Barba'],['contornos','Contornos']].forEach(([z, n]) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'etiqueta'; b.dataset.z = z;
@@ -333,18 +328,8 @@ function entrada(){
   requestAnimationFrame(cuadro);
 }
 if (!quieto) entrada();
-
-// ===== Beat de boom bap (solo suena si la persona lo activa)
-let ritmo = null;
-$('#beat').addEventListener('click', async () => {
-  ritmo ??= (await import('./ritmo.js?v=1')).crearRitmo(f => dispatchEvent(new CustomEvent('golpe', {detail: f})));
-  const on = ritmo.alternar();
-  $('#beat').setAttribute('aria-pressed', on); $('#beat span').textContent = on ? 'Sonando' : 'Ponle ritmo';
-  if (!on) dispatchEvent(new Event('silencio'));
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden && ritmo?.sonando()) $('#beat').click(); });
 const listas = Promise.race([document.fonts?.load('40px Marcellus') ?? 0, new Promise(r => setTimeout(r, 1200))]).catch(() => {});
-Promise.all([import('./escena.js?v=9'), listas]).then(async ([m]) => {
+Promise.all([import('./escena.js?v=11'), listas]).then(async ([m]) => {
   escena = await m.crear({lienzo: $('#lienzo'), portada: $('#portada'), lugares, titulo: $('#firma'), nombre: firma, tocar: alternar, quieto});
   escena.elegir(zonas);
   if (!raiz.classList.contains('con-tapa')) escena.entrar();
